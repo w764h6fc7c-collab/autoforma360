@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<title>AutoForma — Adaptive 3D Capture Studio</title>
+<script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f6f4ef;--surface:#fff;--surface-2:#faf9f6;--border:#e5e0d5;--text:#1c1917;--muted:#78716c;--accent:#ea580c;--soft:#fff7ed;--danger:#e11d48;--teal:#0d9488;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 8%,#fb923c29,transparent 42%),radial-gradient(circle at 88% 12%,#14b8a621,transparent 45%),var(--bg);color:var(--text);padding:18px 18px calc(32px + env(safe-area-inset-bottom));min-height:100vh;-webkit-font-smoothing:antialiased}.app{max-width:1180px;margin:auto}
+header,.panel{background:#ffffffdf;border:1px solid var(--border);border-radius:20px;box-shadow:0 5px 24px #1c19170b;padding:16px;margin-bottom:16px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#f97316,#ea580c,#db2777);display:grid;place-items:center;color:white;font-size:23px}h1{font-size:20px;margin:0;font-weight:800}.version{font-size:11px;color:var(--accent);background:var(--soft);padding:3px 8px;border-radius:20px}.subtitle,.hint{font-size:12px;color:var(--muted);margin:4px 0 0}.badge{font-size:12px;border-radius:30px;padding:7px 12px;background:#fffbeb;color:#92400e}.badge.ready{background:#f0fdfa;color:#0f766e}.badge.error{background:#fff1f2;color:#be123c}.workspace{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:920px){.workspace{grid-template-columns:1.25fr .95fr;align-items:start}.viewer-column{position:sticky;top:18px}}
+.panel{background:var(--surface);padding:18px}.panel-header{margin-bottom:14px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:0}.step{color:var(--accent);background:var(--soft);padding:4px 7px;border-radius:7px;margin-right:7px}label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}input{width:100%;padding:12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-2);font-size:14px;min-width:0}.input-group{display:flex;gap:8px}.input-group input{flex:1}.btn{border:0;border-radius:12px;padding:12px 15px;font-size:14px;font-weight:700;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.primary{background:linear-gradient(135deg,#f97316,#ea580c);color:white}.secondary{background:var(--surface-2);border:1px solid var(--border);color:var(--text)}.stop{background:#fff1f2;color:var(--danger);border:1px solid #fecdd3}.viewer-wrap{overflow:hidden;border:1px solid var(--border);border-radius:18px;background:#eae6de;margin-top:15px}iframe{display:block;width:100%;height:48vh;min-height:300px;max-height:580px;border:0;background:#eae6de}@media(min-width:920px){iframe{height:62vh;min-height:440px}}.banner{padding:13px;border-radius:12px;background:linear-gradient(120deg,#fff7ed,#fef3c7,#f0fdfa);border:1px solid #fed7aa;margin-bottom:16px}.banner strong{display:block;color:#9a3412;font-size:13px}.banner span{font-size:12px;color:#7c2d12}.quality-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.q-card{appearance:none;-webkit-appearance:none;display:block;width:100%;margin:0;padding:11px 8px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface-2);text-align:left;cursor:pointer;min-width:0;font:inherit;color:var(--text);touch-action:manipulation;-webkit-tap-highlight-color:transparent}.q-card.active,.q-card[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 1px var(--accent) inset}.q-card:focus-visible{outline:3px solid #fb923c;outline-offset:2px}.q-card:disabled{opacity:.45;cursor:not-allowed}.q-title{display:block;font-size:12px;font-weight:700}.q-sub{display:block;font-size:10px;color:var(--muted);margin-top:4px}.action-row{display:grid;grid-template-columns:1.5fr 1fr;gap:9px;margin-top:16px}.telemetry{margin-top:16px;border-top:1px solid var(--border);padding-top:15px}.progress-wrap{height:9px;background:var(--surface-2);border:1px solid var(--border);border-radius:20px;overflow:hidden}.progress{height:100%;width:0;background:linear-gradient(90deg,#f97316,#eab308,#14b8a6);transition:width .2s}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}.stat{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:11px}.stat b{display:block;font-size:19px}.stat small{font-size:11px;color:var(--muted)}.console{white-space:pre-wrap;background:#faf8f5;border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:11px;min-height:64px;font:12px/1.5 ui-monospace,monospace;color:#44403c}.hint{line-height:1.45}details{margin-top:14px;padding:11px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}summary{font-size:12px;font-weight:700;cursor:pointer}.notes{font-size:12px;line-height:1.5;color:var(--muted);padding-top:10px}.notes p{margin:7px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">◇</div><div><h1>AutoForma <span class="version">Studio 2.2</span></h1><p class="subtitle">Automatic viewer framing &amp; adaptive multi-angle 3D dataset capture</p></div></div><div id="status-badge" class="badge"><span id="badge-text">Initializing viewer…</span></div></header>
+<main class="workspace">
+<div class="viewer-column">
+<section class="panel"><div class="panel-header"><h2><span class="step">1</span>Load 3D Model</h2></div><label for="model-url">Sketchfab model URL or 32-character ID</label><div class="input-group"><input id="model-url" type="text" value="https://sketchfab.com/3d-models/ford-falcon-fgx-xr8-suspension-25e94170147d41c38ac3c75a6f8220eb" placeholder="https://sketchfab.com/3d-models/..." autocomplete="off"><button id="load-model" class="btn secondary" type="button">Load</button></div><p class="hint">Supports public Sketchfab model page URLs or raw 32-character model IDs.</p></section>
+<div class="viewer-wrap"><iframe id="api-frame" title="3D Model Viewer" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe></div>
+</div>
+<div class="controls-column"><section class="panel">
+<div class="banner"><strong>Smart Multi-Angle Photogrammetry</strong><span>Orbits your 3D subject automatically and captures extra detail shots where visual complexity spikes.</span></div>
+<div class="panel-header"><h2><span class="step">2</span>Capture Settings</h2></div>
+<label for="model-name">Dataset / model name</label><input id="model-name" type="text" value="Ford Falcon FGX XR8 Suspension" maxlength="80">
+<label>Capture quality target</label><input id="quality" type="hidden" value="high"><div class="quality-grid" role="group" aria-label="Capture quality target">
+<button class="q-card" type="button" data-value="standard" aria-pressed="false"><span class="q-title">Standard</span><span class="q-sub">24–36 views</span></button>
+<button class="q-card active" type="button" data-value="high" aria-pressed="true"><span class="q-title">High Detail</span><span class="q-sub">60–100 views</span></button>
+<button class="q-card" type="button" data-value="professional" aria-pressed="false"><span class="q-title">Professional</span><span class="q-sub">112–196 views</span></button></div>
+<div class="action-row"><button id="start" class="btn primary" type="button" disabled>◎ Start adaptive capture</button><button id="stop" class="btn stop" type="button" disabled>Stop capture</button></div>
+<div class="telemetry"><div class="progress-wrap"><div id="progress" class="progress"></div></div><div class="stats"><div class="stat"><b id="captured-count">0</b><small>Images captured</small></div><div class="stat"><b id="planned-count">60–100</b><small id="planned-label">Estimated High Detail range</small></div></div><div id="status" class="console" role="status" aria-live="polite">Loading the initial Sketchfab model…</div></div>
+<details><summary>How framing, adaptive angles &amp; ZIP export work</summary><div class="notes"><p><b>Automatic framing:</b> Sketchfab frames the subject. AutoForma reads that camera state as its orbit reference and adds a small distance safety margin.</p><p><b>Adaptive image count:</b> Captures an initial angular survey, evaluates edge density and neighbouring-view differences, then inserts midpoint views in visually complex sectors.</p><p><b>ZIP output:</b> Exports 1600×1200 JPEGs, per-image camera JSON records and a root manifest. Original backgrounds are preserved.</p></div></details>
+</section></div></main></div>
+<script>
+(() => {
+'use strict';
+const VERSION='2.0';
+const PROFILES={
+ standard:{label:'Standard',azimuths:8,elevations:[-25,5,35],safety:1.12,maxExtraPerRow:4},
+ high:{label:'High Detail',azimuths:12,elevations:[-35,-15,5,25,45],safety:1.12,maxExtraPerRow:8},
+ professional:{label:'Professional',azimuths:16,elevations:[-45,-30,-15,0,15,30,45],safety:1.15,maxExtraPerRow:12}
+};
+const frame=document.getElementById('api-frame'),urlInput=document.getElementById('model-url'),nameInput=document.getElementById('model-name'),qualityInput=document.getElementById('quality'),qualityCards=[...document.querySelectorAll('.q-card')],loadBtn=document.getElementById('load-model'),startBtn=document.getElementById('start'),stopBtn=document.getElementById('stop'),status=document.getElementById('status'),progress=document.getElementById('progress'),countEl=document.getElementById('captured-count'),plannedEl=document.getElementById('planned-count'),plannedLabelEl=document.getElementById('planned-label'),statusBadge=document.getElementById('status-badge'),badgeText=document.getElementById('badge-text');
+let api=null,modelUid=null,sourceUrl=null,viewerReady=false,busy=false,stopped=false,loadGeneration=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const say=s=>{status.textContent=s;};
+const setProgress=n=>{progress.style.width=`${Math.max(0,Math.min(100,n))}%`;};
+const safeName=s=>(s||'model').normalize('NFKD').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'').slice(0,70)||'model';
+function setBadge(state,text){statusBadge.className='badge'+(state?` ${state}`:'');badgeText.textContent=text;}
+function setControlsLocked(locked){urlInput.disabled=locked;nameInput.disabled=locked;loadBtn.disabled=locked;qualityCards.forEach(button=>button.disabled=locked);}
+function parseSketchfab(input){
+ const raw=input.trim();
+ if(/^[a-f0-9]{32}$/i.test(raw))return{uid:raw.toLowerCase(),url:`https://sketchfab.com/3d-models/${raw}`};
+ let u;try{u=new URL(raw);}catch(_){throw new Error('Enter a valid Sketchfab model URL or a 32-character model ID.');}
+ const host=u.hostname.toLowerCase().replace(/^www\./,'');
+ if(host!=='sketchfab.com'&&host!=='sketchfab.org')throw new Error('This loader currently supports Sketchfab links only.');
+ const match=u.pathname.match(/([a-f0-9]{32})(?:$|\/)/i);
+ if(!match)throw new Error('Could not find a 32-character Sketchfab model ID in that link.');
+ return{uid:match[1].toLowerCase(),url:u.href};
+}
+function updateEstimate(){const p=PROFILES[qualityInput.value],base=p.azimuths*p.elevations.length,max=base+p.elevations.length*p.maxExtraPerRow;plannedEl.textContent=`${base}–${max}`;plannedLabelEl.textContent=`Estimated ${p.label} range`;}
+function selectQuality(value){
+ if(busy||!PROFILES[value])return;
+ qualityInput.value=value;
+ qualityCards.forEach(button=>{
+  const selected=button.dataset.value===value;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-pressed',selected?'true':'false');
+  // Explicit inline colours keep the selected state visible in iOS Safari.
+  button.style.backgroundColor=selected?'#fff7ed':'#faf9f6';
+  button.style.borderColor=selected?'#ea580c':'#e5e0d5';
+  button.style.boxShadow=selected?'0 0 0 1px #ea580c inset':'none';
+ });
+ updateEstimate();
+}
+const qualityGrid=document.querySelector('.quality-grid');
+qualityGrid.addEventListener('click',event=>{
+ const button=event.target.closest('.q-card');
+ if(button&&qualityGrid.contains(button))selectQuality(button.dataset.value);
+});
+selectQuality(qualityInput.value);
+function readCamera(){return new Promise((resolve,reject)=>{if(!api)return reject(new Error('Viewer is not ready'));api.getCameraLookAt((err,v)=>{if(err||!v||!v.position||!v.target)return reject(err||new Error('Camera state unavailable'));resolve({position:v.position.map(Number),target:v.target.map(Number)});});});}
+function setCamera(position,target){
+ return new Promise((resolve,reject)=>{
+  if(!api)return reject(new Error('Sketchfab viewer is not ready.'));
+  const eye=position.map(Number),look=target.map(Number);
+  if(eye.length!==3||look.length!==3||![...eye,...look].every(Number.isFinite))return reject(new Error('Calculated camera coordinates are invalid.'));
+  const distance=Math.hypot(eye[0]-look[0],eye[1]-look[1],eye[2]-look[2]);
+  if(!Number.isFinite(distance)||distance<1e-5)return reject(new Error('Calculated camera position is too close to its target.'));
+  let settled=false,timeoutId;
+  const finish=(error)=>{if(settled)return;settled=true;clearTimeout(timeoutId);error?reject(new Error('Sketchfab camera move failed: '+(error.message||String(error)))):resolve();};
+  try{
+   // Sketchfab's command callback fires when the move starts. Wait for its
+   // dedicated end-animation callback before taking a screenshot.
+   api.setCameraLookAtEndAnimationCallback(err=>finish(err||null));
+   api.setCameraLookAt(eye,look,0.45,err=>{if(err)finish(err);});
+   timeoutId=setTimeout(()=>finish(new Error('Camera animation did not finish within 3 seconds.')),3000);
+  }catch(error){finish(error);}
+ });
+}
+function takeScreenshot(){return new Promise((resolve,reject)=>api.getScreenShot(1600,1200,'image/jpeg',(err,data)=>err||!data?reject(err||new Error('Screenshot unavailable')):resolve(data)));}
+// Sketchfab scene coordinates use Z as the up axis.
+function cameraPosition(az,el,radius,target){const c=Math.cos(el);return[target[0]+radius*c*Math.sin(az),target[1]+radius*c*Math.cos(az),target[2]+radius*Math.sin(el)];}
+function cameraFacts(cam){const d=cam.position.map((v,i)=>v-cam.target[i]),r=Math.hypot(...d);return{position:cam.position,target:cam.target,distance_model_units:r,direction_from_target:d.map(v=>v/r),azimuth_degrees:(Math.atan2(d[0],d[1])*180/Math.PI+360)%360,elevation_degrees:Math.atan2(d[2],Math.hypot(d[0],d[1]))*180/Math.PI};}
+function analyseImage(dataUrl){return new Promise(resolve=>{const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=96;c.height=72;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,96,72);const px=ctx.getImageData(0,0,96,72).data,gray=new Uint8Array(96*72);for(let i=0,j=0;i<px.length;i+=4,j++)gray[j]=(px[i]*.299+px[i+1]*.587+px[i+2]*.114)|0;let edge=0,n=0;for(let y=1;y<71;y++)for(let x=1;x<95;x++){const i=y*96+x,g=Math.abs(gray[i+1]-gray[i-1])+Math.abs(gray[i+96]-gray[i-96]);if(g>42)edge++;n++;}resolve({gray,edgeDensity:edge/n});}catch(_){resolve({gray:null,edgeDensity:0});}};img.onerror=()=>resolve({gray:null,edgeDensity:0});img.src=dataUrl;});}
+function viewDifference(a,b){if(!a||!b||!a.gray||!b.gray)return 0;let sum=0;for(let i=0;i<a.gray.length;i+=3)sum+=Math.abs(a.gray[i]-b.gray[i]);return sum/(Math.ceil(a.gray.length/3)*255);}
+function dataRecord(sequence,path,actual,planned,analysis,stage){return{sequence,image_file:path,captured_at:new Date().toISOString(),capture_stage:stage,planned_camera:{azimuth_degrees:(planned.az*180/Math.PI+360)%360,elevation_degrees:planned.el*180/Math.PI},actual_camera:cameraFacts(actual),visual_analysis:{edge_density:analysis.edgeDensity,analysis_resolution:'96x72 grayscale sample',purpose:'heuristic visual complexity estimate; not geometry coverage'},image:{width:1600,height:1200,format:'image/jpeg'},source:{viewer:'Sketchfab Viewer API',model_uid:modelUid,source_url:sourceUrl}};}
+function initialiseModel(uid,url){
+ const generation=++loadGeneration;viewerReady=false;api=null;startBtn.disabled=true;modelUid=uid;sourceUrl=url;setBadge('','Loading model…');say('Loading model and allowing the viewer to frame it automatically…');frame.src='about:blank';
+ setTimeout(()=>{if(generation!==loadGeneration)return;if(typeof window.Sketchfab!=='function'){setBadge('error','API offline');say('Sketchfab Viewer API did not load. Check your connection and reload.');return;}
+ const client=new Sketchfab('1.12.1',frame);let timeout=setTimeout(()=>{if(generation===loadGeneration&&!viewerReady)say('Still waiting for Sketchfab. Check that the model is public and embedding is allowed.');},25000);
+ client.init(uid,{autostart:1,camera:0,ui_infos:0,ui_controls:1,ui_watermark:0,success:viewer=>{if(generation!==loadGeneration)return;api=viewer;api.addEventListener('viewerready',async()=>{if(generation!==loadGeneration)return;clearTimeout(timeout);viewerReady=true;try{api.setEnableCameraConstraints(false,{},()=>{});await sleep(700);await readCamera();startBtn.disabled=false;setBadge('ready','Viewer ready');say('Model ready. Initial viewer framing has been recorded.\\nChoose a quality target and start adaptive capture.');}catch(e){setBadge('error','Camera error');say('The model loaded, but camera information could not be read: '+e.message);}});api.start(()=>{});},error:()=>{if(generation!==loadGeneration)return;clearTimeout(timeout);setBadge('error','Load failed');say('Sketchfab could not load this model. It may be private, unavailable, or embedding may be disabled.');}});
+ },250);
+}
+function triggerModelLoad(){if(busy)return;try{const parsed=parseSketchfab(urlInput.value);const parts=new URL(parsed.url).pathname.split('/').filter(Boolean);const slug=parts.length>1?parts[1]:'Sketchfab model';nameInput.value=slug.replace(/-[a-f0-9]{32}$/i,'').replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase())||'Sketchfab model';initialiseModel(parsed.uid,parsed.url);}catch(e){setBadge('error','Invalid link');say(e.message);}}
+loadBtn.addEventListener('click',triggerModelLoad);urlInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();triggerModelLoad();}});
+startBtn.addEventListener('click',async()=>{
+ if(!api||!viewerReady||busy)return;busy=true;stopped=false;startBtn.disabled=true;stopBtn.disabled=false;setControlsLocked(true);setBadge('capturing','Capturing…');setProgress(0);countEl.textContent='0';
+ const profile=PROFILES[qualityInput.value],zip=new JSZip(),root=zip.folder('AutoForma_Capture'),images=root.folder('images'),metadata=root.folder('camera_metadata');let completed=0;const records=[];
+ try{
+  const initial=await readCamera(),target=initial.target.slice(),delta=initial.position.map((v,i)=>v-target[i]),initialRadius=Math.hypot(...delta),radius=initialRadius*profile.safety,startAz=Math.atan2(delta[0],delta[1]),modelName=nameInput.value.trim()||`Sketchfab_${modelUid}`,started=new Date().toISOString();
+  const manifest={format:'AutoForma adaptive capture dataset',format_version:VERSION,model:{name:modelName,source:'Sketchfab',source_model_uid:modelUid,source_url:sourceUrl},capture:{quality_target:qualityInput.value,started_at:started,initial_survey_views:profile.azimuths*profile.elevations.length,maximum_additional_views:profile.maxExtraPerRow*profile.elevations.length,planned_image_count_min:profile.azimuths*profile.elevations.length,planned_image_count_max:(profile.azimuths+profile.maxExtraPerRow)*profile.elevations.length,image_width:1600,image_height:1200,image_format:'image/jpeg',reference_target_model_units:target,reference_camera_distance_model_units:radius,adaptive_method:'Initial angular survey followed by visual edge-density and adjacent-view difference heuristic.'},camera_metadata_notes:['Actual camera position and target are read back from the Sketchfab Viewer API after each move.','Azimuth, elevation, direction and distance are derived from returned camera coordinates.','Initial viewer framing is used as the automatic framing reference with a small distance safety margin.','Real-world scale, complete camera intrinsics, camera roll and guaranteed geometry bounds are not available here.','Adaptive selection uses screenshot visual complexity, not a geometric visibility map.','Original backgrounds are retained.'],images:[]};
+  const azimuths=Array.from({length:profile.azimuths},(_,i)=>startAz+i/profile.azimuths*Math.PI*2),elevations=profile.elevations.map(d=>d*Math.PI/180),surveys=[],baseTotal=profile.azimuths*elevations.length;
+  for(let e=0;e<elevations.length&&!stopped;e++){const row=[];for(let i=0;i<azimuths.length&&!stopped;i++){const az=azimuths[i],el=elevations[e];await setCamera(cameraPosition(az,el,radius,target));await sleep(120);const actual=await readCamera(),data=await takeScreenshot(),analysis=await analyseImage(data),seq=++completed,folder=images.folder(`survey_elevation_${String(e+1).padStart(2,'0')}`),file=`survey_${String(seq).padStart(4,'0')}_az_${String(Math.round((az*180/Math.PI+360)%360)).padStart(3,'0')}_el_${String(profile.elevations[e]).replace('-','m')}.jpg`,path=`images/survey_elevation_${String(e+1).padStart(2,'0')}/${file}`;folder.file(file,data.split(',')[1],{base64:true});const rec=dataRecord(seq,path,actual,{az,el},analysis,'initial_survey');records.push(rec);metadata.file(`${String(seq).padStart(4,'0')}.json`,JSON.stringify(rec,null,2));row.push({az,el,analysis});setProgress(completed/baseTotal*65);countEl.textContent=String(completed);say(`Initial survey capture…\\n${completed} images captured\\nElevation ${e+1}/${elevations.length} · view ${i+1}/${azimuths.length}`);await sleep(80);}surveys.push(row);}
+  let extraPlanned=0;if(!stopped){const adaptive=[];for(let e=0;e<surveys.length;e++){const row=surveys[e];if(row.length<2)continue;const scores=row.map((v,i)=>{const next=row[(i+1)%row.length],diff=viewDifference(v.analysis,next.analysis),edge=(v.analysis.edgeDensity+next.analysis.edgeDensity)/2;return{index:i,score:diff*.72+edge*.28,difference:diff,edge};}),sorted=scores.map(s=>s.score).sort((a,b)=>a-b),threshold=sorted[Math.floor(sorted.length*.55)]||0,selected=scores.filter(s=>s.score>=threshold&&(s.difference>.035||s.edge>.018)).sort((a,b)=>b.score-a.score).slice(0,profile.maxExtraPerRow);for(const s of selected){const a=row[s.index].az,b=s.index===row.length-1?row[0].az+Math.PI*2:row[s.index+1].az;adaptive.push({e,az:(a+b)/2,el:elevations[e],score:s.score,source_sector:s.index});}}
+   extraPlanned=adaptive.length;let extraDone=0;for(const item of adaptive){if(stopped)break;await setCamera(cameraPosition(item.az,item.el,radius,target));await sleep(120);const actual=await readCamera(),data=await takeScreenshot(),analysis=await analyseImage(data),seq=++completed,elevFolder=`detail_elevation_${String(item.e+1).padStart(2,'0')}`,folder=images.folder(elevFolder),azDeg=Math.round((item.az*180/Math.PI+360)%360),file=`detail_${String(seq).padStart(4,'0')}_az_${String(azDeg).padStart(3,'0')}.jpg`,path=`images/${elevFolder}/${file}`;folder.file(file,data.split(',')[1],{base64:true});const rec=dataRecord(seq,path,actual,{az:item.az,el:item.el},analysis,'adaptive_detail');rec.adaptive_selection={visual_score:item.score,source_sector_index:item.source_sector};records.push(rec);metadata.file(`${String(seq).padStart(4,'0')}.json`,JSON.stringify(rec,null,2));extraDone++;setProgress(65+extraDone/Math.max(1,extraPlanned)*30);countEl.textContent=String(completed);say(`Adaptive detail capture…\\n${completed} images captured (${extraDone}/${extraPlanned} additional views)\\nAdding views in sectors with greater visual change or detail.`);await sleep(80);}
+  }
+  manifest.capture.completed_image_count=completed;manifest.capture.adaptive_views_selected=extraPlanned;manifest.capture.finished_at=new Date().toISOString();manifest.capture.stopped_early=stopped;manifest.images=records;root.file('manifest.json',JSON.stringify(manifest,null,2));
+  if(completed){setBadge('capturing','Packaging ZIP…');say(`Packaging ${completed} images and camera records into ZIP… Keep this tab open.`);const blob=await zip.generateAsync({type:'blob',compression:'STORE'},m=>{setProgress(95+m.percent/100*5);say(`Building ZIP… ${Math.round(m.percent)}%`);});const objectUrl=URL.createObjectURL(blob),a=document.createElement('a');a.href=objectUrl;a.download=`autoforma_${safeName(modelName)}_${completed}_views.zip`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),120000);setProgress(100);setBadge('ready','Capture complete');say(`Capture package created: ${completed} images (${baseTotal} survey views + ${extraPlanned} adaptive views).\\nCheck your browser downloads if it does not open automatically.${stopped?'\\nNote: Capture was stopped early.':''}`);}
+  else{setProgress(0);setBadge('ready','Capture cancelled');say('Capture stopped before any images were saved.');}
+ }catch(err){setBadge('error','Capture error');say(`Capture stopped after ${completed} images: ${err&&err.message?err.message:err}. The ZIP could not be completed.`);}
+ finally{busy=false;startBtn.disabled=!viewerReady;stopBtn.disabled=true;setControlsLocked(false);}
+});
+stopBtn.addEventListener('click',()=>{stopped=true;stopBtn.disabled=true;setBadge('capturing','Stopping…');say('Stop requested. AutoForma will finish the current image and package the images already captured.');});
+try{const p=parseSketchfab(urlInput.value);initialiseModel(p.uid,p.url);}catch(e){setBadge('error','Invalid link');say(e.message);}
+})();
+</script>
+</body>
+</html>
