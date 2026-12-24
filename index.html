@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Sketchfab 360° Capture</title>
+<script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:#111827;color:#f9fafb;padding:14px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}h1{font-size:21px;margin:4px 0 8px}p{color:#cbd5e1;line-height:1.4;font-size:14px}iframe{width:100%;height:54vh;min-height:300px;border:0;border-radius:12px;background:#000}.panel{background:#1f2937;border-radius:14px;padding:14px;margin-top:12px}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:10px;padding:14px 10px;font-size:15px;font-weight:650;background:#2563eb;color:white}button:disabled{opacity:.45}button.secondary{background:#374151}#status{font-size:14px;line-height:1.45;white-space:pre-wrap;color:#e5e7eb;margin-top:10px}.bar{height:8px;background:#374151;border-radius:20px;overflow:hidden;margin-top:10px}.bar>div{height:100%;width:0;background:#60a5fa}small{color:#9ca3af;display:block;margin-top:9px;line-height:1.4}
+</style>
+</head>
+<body>
+<h1>360° model inspection capture</h1>
+<p>Captures five camera elevations around the model and packages the images into one ZIP. Keep Safari open and this page in the foreground while it runs.</p>
+<iframe id="api-frame" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>
+<div class="panel">
+  <div class="buttons">
+    <button id="start" disabled>Start 360° capture</button>
+    <button id="stop" class="secondary" disabled>Stop capture</button>
+  </div>
+  <div class="bar"><div id="progress"></div></div>
+  <div id="status">Loading Sketchfab viewer…</div>
+  <small>Plan: 72 angles × 5 elevations = up to 360 JPEG screenshots. Captures are visual references only, not original mesh files or hidden surfaces.</small>
+</div>
+<script>
+(() => {
+  const UID = '962bb6faa83c4a34883b44f0d40d48d8';
+  const STEPS = 72;
+  const ELEVATIONS = [
+    {name:'01_low', degrees:-20},
+    {name:'02_level', degrees:0},
+    {name:'03_elevated', degrees:25},
+    {name:'04_high', degrees:50},
+    {name:'05_overhead', degrees:75}
+  ];
+  const frame = document.getElementById('api-frame');
+  const startBtn = document.getElementById('start');
+  const stopBtn = document.getElementById('stop');
+  const status = document.getElementById('status');
+  const progress = document.getElementById('progress');
+  let api = null, camera = null, stopped = false, busy = false;
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const setStatus = s => status.textContent = s;
+  const setProgress = n => progress.style.width = `${n}%`;
+  if (location.protocol === 'file:') {
+    setStatus('This file is being opened locally. iPhone Files preview may block the Sketchfab iframe/API. For reliable loading, host this HTML on an HTTPS page and open that page in Safari.');
+  }
+  if (typeof window.Sketchfab !== 'function') {
+    setStatus('Sketchfab Viewer API script did not load. Check the internet connection, then reload.');
+    return;
+  }
+  const client = new Sketchfab('1.12.1', frame);
+  const initTimeout = setTimeout(() => {
+    if (!api) setStatus('Still waiting for Sketchfab to initialise. This commonly happens in the iPhone Files preview or when the viewer/API is blocked. Open the page from an HTTPS website in Safari.');
+  }, 15000);
+  client.init(UID, {
+    autostart: 1,
+    camera: 0,
+    ui_infos: 0,
+    ui_controls: 1,
+    ui_watermark: 0,
+    success: viewer => {
+      clearTimeout(initTimeout);
+      api = viewer;
+      api.addEventListener('viewerready', () => {
+        api.setEnableCameraConstraints(false, {}, () => {});
+        api.getCameraLookAt((err, value) => {
+          if (err || !value) { setStatus('Viewer loaded, but the starting camera could not be read.'); return; }
+          camera = value;
+          startBtn.disabled = false;
+          setStatus('Viewer ready. Tap Start 360° capture when you are ready.');
+        });
+      });
+      api.start(() => {});
+    },
+    error: () => { clearTimeout(initTimeout); setStatus('Sketchfab could not initialise this model in the current browser context. Try the HTTPS page in Safari.'); }
+  });
+
+  function cameraAt(azimuth, elevation, radius, target) {
+    const ce = Math.cos(elevation), se = Math.sin(elevation);
+    return [
+      target[0] + radius * ce * Math.sin(azimuth),
+      target[1] + radius * se,
+      target[2] + radius * ce * Math.cos(azimuth)
+    ];
+  }
+
+  function moveCamera(position, target) {
+    return new Promise((resolve, reject) => {
+      api.setCameraLookAt(position, target, 0.35, err => err ? reject(err) : resolve());
+    });
+  }
+
+  function takeShot() {
+    return new Promise((resolve, reject) => {
+      api.getScreenShot(1280, 960, 'image/jpeg', (err, data) => {
+        if (err || !data) reject(err || new Error('Screenshot returned no image'));
+        else resolve(data);
+      });
+    });
+  }
+
+  startBtn.addEventListener('click', async () => {
+    if (!api || !camera || busy) return;
+    busy = true; stopped = false; startBtn.disabled = true; stopBtn.disabled = false;
+    const zip = new JSZip();
+    const target = camera.target;
+    const p = camera.position;
+    const dx = p[0]-target[0], dy = p[1]-target[1], dz = p[2]-target[2];
+    const radius = Math.sqrt(dx*dx + dy*dy + dz*dz);
+    const initialAzimuth = Math.atan2(dx, dz);
+    const total = STEPS * ELEVATIONS.length;
+    let done = 0;
+    try {
+      for (const elevation of ELEVATIONS) {
+        const folder = zip.folder(elevation.name);
+        const elevRad = elevation.degrees * Math.PI / 180;
+        for (let i=0; i<STEPS; i++) {
+          if (stopped) break;
+          const azimuth = initialAzimuth + (i / STEPS) * Math.PI * 2;
+          const pos = cameraAt(azimuth, elevRad, radius, target);
+          await moveCamera(pos, target);
+          await sleep(500);
+          const dataUrl = await takeShot();
+          folder.file(`angle_${String(i+1).padStart(3,'0')}_${String(i*5).padStart(3,'0')}deg.jpg`, dataUrl.split(',')[1], {base64:true});
+          done++;
+          setProgress(done/total*100);
+          setStatus(`${stopped ? 'Stopping…' : 'Capturing…'}\n${done} / ${total} screenshots\n${elevation.name}: ${i+1} / ${STEPS}`);
+          await sleep(120);
+        }
+        if (stopped) break;
+      }
+      if (done > 0) {
+        setStatus(`Building ZIP from ${done} screenshots… Please keep Safari open.`);
+        const blob = await zip.generateAsync({type:'blob', compression:'STORE'}, meta => {
+          setStatus(`Building ZIP… ${Math.round(meta.percent)}%`);
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `sketchfab_${UID}_inspection_${done}_images.zip`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        setStatus(`Finished. ${done} screenshots packaged into a ZIP. If Safari does not start the download automatically, use the download prompt or share menu to save it to Files.`);
+      } else {
+        setStatus('Capture stopped before any screenshots were saved.');
+      }
+    } catch (e) {
+      setStatus(`Capture error after ${done} screenshots: ${e && e.message ? e.message : e}. Try again; this run's partial ZIP was not generated.`);
+    } finally {
+      busy = false; startBtn.disabled = false; stopBtn.disabled = true;
+    }
+  });
+  stopBtn.addEventListener('click', () => { stopped = true; stopBtn.disabled = true; setStatus('Stop requested. Finishing the current screenshot…'); });
+})();
+</script>
+</body>
+</html>
